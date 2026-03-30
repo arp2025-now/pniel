@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הצעת מחיר — פניאל נדל"ן | AP Automations</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Heebo', Arial, sans-serif;
+    background: #f4f6f9;
+    color: #1a1a2e;
+    direction: rtl;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.12);
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a2e5a 0%, #1e3d78 100%);
+    padding: 48px 48px 40px;
+    color: #fff;
+    position: relative;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 28px;
+  }
+  .brand { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #fff; }
+  .brand span { color: #7eb8f7; }
+  .doc-meta { text-align: left; font-size: 13px; color: #a8c4e8; line-height: 1.7; }
+  .header h1 { font-size: 30px; font-weight: 800; margin-bottom: 6px; }
+  .header .subtitle { font-size: 15px; color: #a8c4e8; font-weight: 400; }
+  .divider-line { height: 3px; background: linear-gradient(90deg, #7eb8f7, transparent); margin-top: 28px; border-radius: 2px; }
+
+  /* BODY */
+  .body { padding: 48px; }
+
+  .intro {
+    font-size: 15.5px; line-height: 1.85; color: #333; margin-bottom: 40px;
+    padding: 24px 28px; background: #f0f5ff;
+    border-right: 4px solid #1e3d78; border-radius: 0 8px 8px 0;
+  }
+
+  .section { margin-bottom: 40px; }
+  .section-title {
+    font-size: 18px; font-weight: 700; color: #1a2e5a; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::before {
+    content: ''; display: inline-block; width: 5px; height: 22px;
+    background: #1e3d78; border-radius: 3px;
+  }
+
+  /* EXEC STATS */
+  .exec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .exec-card {
+    background: #fff;
+    border: 1.5px solid #d8e4f7;
+    border-radius: 10px;
+    padding: 18px 14px;
+    text-align: center;
+  }
+  .exec-card .num {
+    font-size: 30px;
+    font-weight: 800;
+    color: #1e3d78;
+    line-height: 1;
+  }
+  .exec-card .label {
+    font-size: 12.5px;
+    color: #666;
+    margin-top: 6px;
+    line-height: 1.4;
+  }
+
+  /* PACKAGES */
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .pkg-card {
+    border: 2px solid #d8e4f7;
+    border-radius: 12px;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .pkg-card:hover {
+    border-color: #1e3d78;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(30,61,120,0.12);
+  }
+  .pkg-card.active {
+    border-color: #1e3d78;
+    background: #f0f5ff;
+    box-shadow: 0 4px 20px rgba(30,61,120,0.18);
+  }
+  .pkg-badge {
+    position: absolute;
+    top: -11px;
+    right: 50%;
+    transform: translateX(50%);
+    background: #1e3d78;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .pkg-hours { font-size: 34px; font-weight: 800; color: #1a2e5a; line-height: 1; }
+  .pkg-unit { font-size: 12px; color: #888; margin-bottom: 10px; margin-top: 2px; }
+  .pkg-price { font-size: 17px; font-weight: 700; color: #1e3d78; }
+  .pkg-per-hour { font-size: 11.5px; color: #999; margin-top: 3px; }
+
+  /* SELECTED DISPLAY */
+  .selected-package {
+    border: 2px solid #1e3d78;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .selected-header {
+    background: #1a2e5a;
+    color: #fff;
+    padding: 14px 24px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .selected-body {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .price-big {
+    font-size: 46px;
+    font-weight: 800;
+    color: #1a2e5a;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .price-period { font-size: 13px; color: #888; margin-top: 5px; }
+  .price-breakdown {
+    background: #f4f8ff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid #e0e8f5;
+    color: #555;
+  }
+  .breakdown-row:last-child {
+    border-bottom: none;
+    font-weight: 700;
+    color: #1a2e5a;
+    padding-top: 8px;
+  }
+  .breakdown-row .val { font-weight: 600; }
+
+  /* NOTES */
+  .callout {
+    background: linear-gradient(135deg, #1a2e5a, #1e3d78);
+    color: #fff;
+    border-radius: 10px;
+    padding: 16px 22px;
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+  .callout strong { color: #7eb8f7; }
+
+  /* INCLUDES */
+  .included-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .included-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    color: #333;
+    line-height: 1.55;
+  }
+  .included-item .icon { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+
+  /* STEPS */
+  .steps { display: flex; gap: 0; position: relative; }
+  .steps::before {
+    content: '';
+    position: absolute;
+    top: 22px; right: 22px; left: 22px;
+    height: 2px; background: #d8e4f7; z-index: 0;
+  }
+  .step { flex: 1; text-align: center; position: relative; z-index: 1; }
+  .step-num {
+    width: 44px; height: 44px;
+    background: #1a2e5a;
+    color: #fff;
+    border-radius: 50%;
+    font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+  }
+  .step-label { font-size: 13px; color: #555; font-weight: 500; line-height: 1.4; }
+
+  /* FOOTER */
+  .footer {
+    background: #1a2e5a;
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #a8c4e8;
+    font-size: 13.5px;
+  }
+  .footer .contact-item { margin-bottom: 5px; }
+  .footer .contact-item span { color: #fff; font-weight: 600; }
+  .footer .tagline {
+    font-size: 14px; color: #7eb8f7; font-weight: 600;
+    text-align: left; max-width: 220px; line-height: 1.5;
+  }
+
+  /* VALIDITY */
+  .validity-note {
+    background: #fff8e1;
+    border: 1px solid #ffd54f;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #6d4c41;
+    margin-top: 14px;
+  }
+
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; box-shadow: none; border-radius: 0; }
+    .header, .footer, .selected-header, .step-num, .callout {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+  }
+
+  .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .footer { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .selected-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .step-num { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .callout { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pkg-card.active { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">AP <span>Automations</span></div>
+      <div class="doc-meta">
+        תאריך: 30 מרץ 2026<br>
+        הצעה מס׳: 2026-04<br>
+        בתוקף עד: 20 אפריל 2026
+      </div>
+    </div>
+    <h1>הצעת מחיר</h1>
+    <div class="subtitle">תמיכה טכנולוגית שוטפת — פניאל נדל"ן</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="body">
+
+    <!-- EXECUTIVE SUMMARY -->
+    <div class="section">
+      <div class="section-title">סיכום מנהלים</div>
+      <div class="intro">
+        <strong>פניאל נדל"ן</strong> — עם מאות עסקאות מאחוריה — עומדת בנקודה שבה הניסיון המצטבר ראוי לעבוד בשבילה גם כשאתם לא בפגישה. לידים שמגיעים, תהליכים שמתקדמים לבד, תמונת מצב שנגישה תמיד.<br><br>
+        <strong>הריטיינר השעתי</strong> של AP Automations נותן לכם גישה לשעות עבודה טכנולוגיות גמישות — CRM, אוטומציות, אינטגרציות, תחזוקה, פיתוח דיגיטלי — בלי לקפוא על אפיון ארוך מראש. אתם מחליטים כל חודש לאן הולכות השעות, ואני מבצעת.
+      </div>
+
+    </div>
+
+    <!-- PACKAGE SELECTOR -->
+    <div class="section">
+      <div class="section-title">בחרו סל שעות חודשי</div>
+
+      <div class="packages-grid">
+        <div class="pkg-card" onclick="selectPkg(this, 20, 8000, 400)">
+          <div class="pkg-hours">20</div>
+          <div class="pkg-unit">שעות / חודש</div>
+          <div class="pkg-price">8,000 ₪</div>
+          <div class="pkg-per-hour">400 ₪/שעה</div>
+        </div>
+
+        <div class="pkg-card active" onclick="selectPkg(this, 30, 10500, 350)">
+          <div class="pkg-badge">✦ מומלץ</div>
+          <div class="pkg-hours">30</div>
+          <div class="pkg-unit">שעות / חודש</div>
+          <div class="pkg-price">10,500 ₪</div>
+          <div class="pkg-per-hour">350 ₪/שעה</div>
+        </div>
+
+        <div class="pkg-card" onclick="selectPkg(this, 40, 14000, 350)">
+          <div class="pkg-hours">40</div>
+          <div class="pkg-unit">שעות / חודש</div>
+          <div class="pkg-price">14,000 ₪</div>
+          <div class="pkg-per-hour">350 ₪/שעה</div>
+        </div>
+
+        <div class="pkg-card" onclick="selectPkg(this, 50, 17500, 350)">
+          <div class="pkg-hours">50</div>
+          <div class="pkg-unit">שעות / חודש</div>
+          <div class="pkg-price">17,500 ₪</div>
+          <div class="pkg-per-hour">350 ₪/שעה</div>
+        </div>
+      </div>
+
+      <!-- SELECTED PACKAGE DISPLAY -->
+      <div class="selected-package">
+        <div class="selected-header" id="sel-title">📦 סל נבחר: 30 שעות / חודש</div>
+        <div class="selected-body">
+          <div>
+            <div class="price-big" id="sel-price">10,500 ₪</div>
+            <div class="price-period">לחודש (+ מע"מ)</div>
+          </div>
+          <div class="price-breakdown" id="sel-breakdown">
+            <div class="breakdown-row">
+              <span>30 שעות × 350 ₪/שעה</span>
+              <span class="val">10,500 ₪</span>
+            </div>
+            <div class="breakdown-row">
+              <span>סה"כ לחודש</span>
+              <span class="val">10,500 ₪</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout">
+        💡 שעות שלא נוצלו בחודש נשמרות <strong>עד 30 יום קדימה</strong> — לא נאבדות. תמיד אפשר לשנות את גודל הסל לחודש הבא.
+      </div>
+    </div>
+
+    <!-- WHAT HOURS COVER -->
+    <div class="section">
+      <div class="section-title">מה השעות יכולות לכסות</div>
+      <div class="included-grid">
+        <div class="included-item">
+          <span class="icon">🔧</span>
+          <span>הקמת CRM והטמעה בתהליכי המכירה והייעוץ</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">⚡</span>
+          <span>אוטומציות לידים: מגיע → מסווג → מקבל מעקב</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">🔗</span>
+          <span>אינטגרציות: WhatsApp, מייל, Sheets, CRM</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">📊</span>
+          <span>דשבורדים: תיק נכסים, עסקאות פתוחות, ביצועים</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">🛠️</span>
+          <span>תחזוקה, תיקוני באגים ושדרוגים שוטפים</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">💡</span>
+          <span>ייעוץ: לאן כדאי להשקיע את שעות החודש</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">📝</span>
+          <span>דיווח חודשי — מה בוצע, שעות שנותרו, המשך</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TERMS -->
+    <div class="section">
+      <div class="section-title">תנאי השירות</div>
+      <div class="included-grid">
+        <div class="included-item">
+          <span class="icon">✅</span>
+          <span>ללא אפיון — מתחילים מיד עם אישור ההצעה</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">✅</span>
+          <span>גמישות מלאה — אתם מכוונים לאן הולכות השעות</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">✅</span>
+          <span>חודש ראשון מראש עם חתימת חוזה, מכאן ב-10 לחודש</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">✅</span>
+          <span>כל הקוד, הנתונים והמערכות — שייכים לכם לחלוטין</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">✅</span>
+          <span>זמינות בימים א׳–ו׳, מענה תוך יום עסקים</span>
+        </div>
+        <div class="included-item">
+          <span class="icon">✅</span>
+          <span>ביטול או שינוי סל בהתראה של 30 יום</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO START -->
+    <div class="section">
+      <div class="section-title">איך מתקדמים</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-label">בחירת<br>סל שעות</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-label">חתימה על<br>חוזה</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-label">תשלום חודש<br>ראשון</div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-label">שיחת<br>Onboarding</div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-label">עבודה שוטפת<br>+ דיווח</div>
+        </div>
+      </div>
+
+      <div class="validity-note" style="margin-top:28px;">
+        ⏰ הצעה זו בתוקף עד <strong>20 אפריל 2026</strong> (14 ימי עסקים).
+      </div>
+    </div>
+
+    <!-- DIGITAL SIGNATURE -->
+    <div class="section" id="sig-section">
+      <div class="section-title">אישור וחתימה דיגיטלית</div>
+
+      <div id="sig-form">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+          <div>
+            <label style="font-size:13px;font-weight:600;color:#1a2e5a;display:block;margin-bottom:6px;">שם מלא</label>
+            <input type="text" id="sig-name" placeholder="הכניסו שם מלא"
+              style="width:100%;padding:10px 14px;border:1.5px solid #d8e4f7;border-radius:8px;font-family:inherit;font-size:14px;color:#333;outline:none;transition:border-color 0.2s;"
+              onfocus="this.style.borderColor='#1e3d78'" onblur="this.style.borderColor='#d8e4f7'">
+          </div>
+          <div>
+            <label style="font-size:13px;font-weight:600;color:#1a2e5a;display:block;margin-bottom:6px;">תפקיד / חברה</label>
+            <input type="text" id="sig-role" placeholder="למשל: מנהל פניאל נדל&quot;ן"
+              style="width:100%;padding:10px 14px;border:1.5px solid #d8e4f7;border-radius:8px;font-family:inherit;font-size:14px;color:#333;outline:none;transition:border-color 0.2s;"
+              onfocus="this.style.borderColor='#1e3d78'" onblur="this.style.borderColor='#d8e4f7'">
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="font-size:13px;font-weight:600;color:#1a2e5a;">חתימה</label>
+            <button onclick="clearSig()" style="font-size:12px;color:#888;background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:4px;" onmouseover="this.style.color='#1e3d78'" onmouseout="this.style.color='#888'">× נקה</button>
+          </div>
+          <canvas id="sig-canvas" width="700" height="130"
+            style="width:100%;height:130px;border:1.5px solid #d8e4f7;border-radius:8px;cursor:crosshair;background:#fafcff;touch-action:none;display:block;">
+          </canvas>
+          <div style="font-size:11.5px;color:#aaa;margin-top:5px;text-align:center;">חתמו באצבע או בעכבר</div>
+        </div>
+
+        <div style="margin-bottom:24px;">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;color:#333;line-height:1.55;">
+            <input type="checkbox" id="sig-agree" style="margin-top:3px;width:16px;height:16px;accent-color:#1e3d78;cursor:pointer;">
+            <span>קראתי את ההצעה, אני מאשר/ת את תנאיה ואת <strong>הסל הנבחר</strong>, ומסכים/ה להתחיל שיתוף פעולה עם AP Automations.</span>
+          </label>
+        </div>
+
+        <button onclick="submitSig()"
+          style="width:100%;padding:14px;background:linear-gradient(135deg,#1a2e5a,#1e3d78);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:opacity 0.2s;"
+          onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">
+          ✔ אני מאשר/ת את ההצעה
+        </button>
+      </div>
+
+      <!-- SUCCESS STATE -->
+      <div id="sig-success" style="display:none;text-align:center;padding:40px 20px;">
+        <div style="font-size:52px;margin-bottom:16px;">✅</div>
+        <div style="font-size:22px;font-weight:800;color:#1a2e5a;margin-bottom:8px;">ההצעה אושרה!</div>
+        <div style="font-size:14px;color:#555;margin-bottom:20px;">תודה <strong id="success-name"></strong> — נחזור אליכם תוך יום עסקים לתיאום החוזה.</div>
+        <div style="background:#f0f5ff;border:1.5px solid #d8e4f7;border-radius:10px;padding:16px;display:inline-block;text-align:right;font-size:13.5px;color:#333;line-height:1.8;">
+          📞 <strong>050-6200061</strong><br>
+          📧 <strong>office@apauto.co.il</strong>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <div class="footer">
+    <div>
+      <div class="contact-item">📧 <span>office@apauto.co.il</span></div>
+      <div class="contact-item">📞 <span>050-6200061</span></div>
+      <div class="contact-item">🌐 <span>apauto.co.il</span></div>
+    </div>
+    <div class="tagline">ענת רפאלי פלד<br>AP Automations<br>CRM ואוטומציות חכמות</div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+  /* ---- SIGNATURE PAD ---- */
+  var canvas, ctx, drawing = false, hasDrawn = false;
+
+  window.addEventListener('load', function() {
+    canvas = document.getElementById('sig-canvas');
+    ctx = canvas.getContext('2d');
+    ctx.strokeStyle = '#1a2e5a';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    function pos(e) {
+      var r = canvas.getBoundingClientRect();
+      var scaleX = canvas.width / r.width;
+      var scaleY = canvas.height / r.height;
+      var src = e.touches ? e.touches[0] : e;
+      return { x: (src.clientX - r.left) * scaleX, y: (src.clientY - r.top) * scaleY };
+    }
+
+    canvas.addEventListener('mousedown',  function(e){ drawing=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
+    canvas.addEventListener('mousemove',  function(e){ if(!drawing) return; var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); hasDrawn=true; });
+    canvas.addEventListener('mouseup',    function(){ drawing=false; });
+    canvas.addEventListener('mouseleave', function(){ drawing=false; });
+    canvas.addEventListener('touchstart', function(e){ e.preventDefault(); drawing=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }, {passive:false});
+    canvas.addEventListener('touchmove',  function(e){ e.preventDefault(); if(!drawing) return; var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); hasDrawn=true; }, {passive:false});
+    canvas.addEventListener('touchend',   function(){ drawing=false; });
+  });
+
+  function clearSig() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    hasDrawn = false;
+  }
+
+  function submitSig() {
+    var name = document.getElementById('sig-name').value.trim();
+    var agreed = document.getElementById('sig-agree').checked;
+
+    if (!name) { alert('נא להזין שם מלא'); return; }
+    if (!hasDrawn) { alert('נא לחתום בשדה החתימה'); return; }
+    if (!agreed) { alert('נא לסמן אישור לתנאי ההצעה'); return; }
+
+    document.getElementById('sig-form').style.display = 'none';
+    document.getElementById('sig-success').style.display = 'block';
+    document.getElementById('success-name').textContent = name;
+  }
+
+  /* ---- PRICING ---- */
+  function formatNIS(n) {
+    return n.toLocaleString('he-IL') + ' ₪';
+  }
+
+  function selectPkg(el, hours, total, rate) {
+    document.querySelectorAll('.pkg-card').forEach(function(c) {
+      c.classList.remove('active');
+    });
+    el.classList.add('active');
+
+    document.getElementById('sel-title').textContent = '📦 סל נבחר: ' + hours + ' שעות / חודש';
+    document.getElementById('sel-price').textContent = formatNIS(total);
+
+    var html = '';
+    html += '<div class="breakdown-row">';
+    html += '<span>' + hours + ' שעות × ' + rate + ' ₪/שעה</span>';
+    html += '<span class="val">' + formatNIS(total) + '</span>';
+    html += '</div>';
+    html += '<div class="breakdown-row">';
+    html += '<span>סה"כ לחודש</span>';
+    html += '<span class="val">' + formatNIS(total) + '</span>';
+    html += '</div>';
+
+    document.getElementById('sel-breakdown').innerHTML = html;
+  }
+</script>
+</body>
+</html>
