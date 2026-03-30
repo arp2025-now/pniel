@@ -294,11 +294,19 @@
   @media print {
     body { background: #fff; }
     .page { margin: 0; box-shadow: none; border-radius: 0; }
-    .header, .footer, .selected-header, .step-num, .callout {
+    .header, .footer, .selected-header, .step-num, .callout,
+    .pkg-card.active, .validity-note, .selected-package {
       -webkit-print-color-adjust: exact !important;
       print-color-adjust: exact !important;
       color-adjust: exact !important;
     }
+    /* Hide interactive/unnecessary elements when printing */
+    #sig-form { display: none !important; }
+    #pdf-btn { display: none !important; }
+    .callout { display: none; }
+    .validity-note { display: none; }
+    /* Show canvas as image is already handled via <img> */
+    #sig-img { border: 1px solid #ccc !important; }
   }
 
   .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -543,14 +551,22 @@
       </div>
 
       <!-- SUCCESS STATE -->
-      <div id="sig-success" style="display:none;text-align:center;padding:40px 20px;">
-        <div style="font-size:52px;margin-bottom:16px;">✅</div>
-        <div style="font-size:22px;font-weight:800;color:#1a2e5a;margin-bottom:8px;">ההצעה אושרה!</div>
-        <div style="font-size:14px;color:#555;margin-bottom:20px;">תודה <strong id="success-name"></strong> — נחזור אליכם תוך יום עסקים לתיאום החוזה.</div>
-        <div style="background:#f0f5ff;border:1.5px solid #d8e4f7;border-radius:10px;padding:16px;display:inline-block;text-align:right;font-size:13.5px;color:#333;line-height:1.8;">
-          📞 <strong>050-6200061</strong><br>
-          📧 <strong>office@apauto.co.il</strong>
+      <div id="sig-success" style="display:none;">
+        <div style="border:1.5px solid #d8e4f7;border-radius:10px;padding:20px 24px;margin-bottom:16px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;font-size:13.5px;">
+            <div><span style="color:#888;">שם:</span> <strong id="success-name" style="color:#1a2e5a;"></strong></div>
+            <div><span style="color:#888;">תאריך:</span> <strong id="success-date" style="color:#1a2e5a;"></strong></div>
+          </div>
+          <div style="font-size:13px;color:#888;margin-bottom:8px;">חתימה:</div>
+          <img id="sig-img" src="" alt="חתימה"
+            style="width:100%;max-height:110px;object-fit:contain;border:1px solid #e8eef8;border-radius:6px;background:#fafcff;display:block;">
         </div>
+
+        <button id="pdf-btn" onclick="savePDF()"
+          style="width:100%;padding:14px;background:linear-gradient(135deg,#1a2e5a,#1e3d78);color:#fff;border:none;border-radius:10px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:opacity 0.2s;"
+          onmouseover="this.style.opacity='0.88'" onmouseout="this.style.opacity='1'">
+          📄 שמור כ-PDF
+        </button>
       </div>
     </div>
 
@@ -609,9 +625,26 @@
     if (!hasDrawn) { alert('נא לחתום בשדה החתימה'); return; }
     if (!agreed) { alert('נא לסמן אישור לתנאי ההצעה'); return; }
 
+    // Capture signature as image
+    document.getElementById('sig-img').src = canvas.toDataURL('image/png');
+
+    // Fill name + date
+    document.getElementById('success-name').textContent = name;
+    var now = new Date();
+    var days = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+    var months = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+    document.getElementById('success-date').textContent =
+      now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+
     document.getElementById('sig-form').style.display = 'none';
     document.getElementById('sig-success').style.display = 'block';
-    document.getElementById('success-name').textContent = name;
+  }
+
+  function savePDF() {
+    var btn = document.getElementById('pdf-btn');
+    btn.style.display = 'none';
+    window.print();
+    btn.style.display = 'block';
   }
 
   /* ---- PRICING ---- */
